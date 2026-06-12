@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON PC MEGASTORE</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#0b0b0b;color:white}
+header{display:flex;justify-content:space-between;padding:15px;background:#111;border-bottom:2px solid #00ffcc}
+h1{color:#00ffcc}
+.container{display:flex}
+.sidebar{width:280px;background:#151515;padding:10px;height:100vh;overflow:auto}
+.main{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px}
+.card{background:#1c1c1c;padding:10px;border-radius:10px}
+button{background:#00ffcc;border:none;padding:5px;margin:2px;cursor:pointer}
+input,select{width:100%;padding:5px;margin:5px 0;background:#111;color:white;border:1px solid #333}
+.small{font-size:12px;color:#aaa}
+.cart{position:fixed;right:10px;bottom:10px;background:#111;padding:10px;width:230px;border:1px solid #00ffcc}
+.glow{text-shadow:0 0 10px #00ffcc}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1 class="glow">NEON PC MEGASTORE</h1>
+<div>🛒 <span id="count">0</span></div>
+</header>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+<h3>🔎 Buscar</h3>
+<input id="search" onkeyup="render()">
+
+<h3>📂 Categoría</h3>
+<select id="filter" onchange="render()">
+<option value="all">Todo</option>
+<option value="pc">PC</option>
+<option value="gpu">GPU</option>
+<option value="perif">Periféricos</option>
+<option value="laptop">Laptop</option>
+</select>
+
+<hr>
+
+<h3>🧠 Config PC</h3>
+<select id="cpu">
+<option>Ryzen 5 7600</option>
+<option>Ryzen 7 7800X3D</option>
+<option>Intel i7 13700K</option>
+</select>
+
+<select id="gpu">
+<option>RTX 4060</option>
+<option>RTX 4070</option>
+<option>RTX 4090</option>
+</select>
+
+<button onclick="build()">Generar build</button>
+<div class="small" id="ai">IA lista 😈</div>
+
+<hr>
+
+<h3>➕ Admin</h3>
+<input id="n" placeholder="nombre">
+<input id="p" placeholder="precio">
+<select id="t">
+<option>pc</option>
+<option>gpu</option>
+<option>perif</option>
+<option>laptop</option>
+</select>
+<button onclick="add()">Agregar producto</button>
+
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main"></div>
+
+</div>
+
+<!-- CART -->
+<div class="cart">
+<h4>Carrito</h4>
+<div id="cart"></div>
+</div>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+let products = [
+{name:"PC Ryzen 7800X3D Beast",price:6500,type:"pc"},
+{name:"PC RTX 4070 Ultra",price:4800,type:"pc"},
+{name:"RTX 4090",price:9000,type:"gpu"},
+{name:"RTX 4070",price:3500,type:"gpu"},
+{name:"Teclado RGB Mecánico",price:220,type:"perif"},
+{name:"Mouse Logitech G Pro",price:180,type:"perif"},
+{name:"Monitor 165Hz",price:900,type:"perif"},
+{name:"Laptop MSI Gaming",price:5200,type:"laptop"},
+{name:"Laptop ASUS ROG",price:6000,type:"laptop"}
+];
+
+function save(){
+localStorage.setItem("cart",JSON.stringify(cart));
+}
+
+function render(){
+
+let main=document.getElementById("main");
+main.innerHTML="";
+
+let s=document.getElementById("search").value.toLowerCase();
+let f=document.getElementById("filter").value;
+
+products.forEach((p,i)=>{
+if((f=="all"||p.type==f)&&p.name.toLowerCase().includes(s)){
+
+main.innerHTML+=`
+<div class="card">
+<h4>${p.name}</h4>
+<p>S/ ${p.price}</p>
+<p class="small">${p.type}</p>
+
+<button onclick="add(${i})">Carrito</button>
+<button onclick="wish(${i})">❤️</button>
+</div>
+`;
+}
+});
+
+document.getElementById("count").innerText=cart.length;
+
+let c=document.getElementById("cart");
+c.innerHTML="";
+cart.forEach(x=>c.innerHTML+=`<div>• ${x.name}</div>`);
+}
+
+function add(i){
+cart.push(products[i]);
+save();
+render();
+}
+
+function wish(i){
+alert("Guardado en wishlist ❤️ (fake demo)");
+}
+
+function build(){
+let cpu=document.getElementById("cpu").value;
+let gpu=document.getElementById("gpu").value;
+
+let msg="normal";
+
+if(gpu.includes("4090")) msg="💀 PC de NASA";
+else if(cpu.includes("7800X3D")) msg="🔥 GOD gaming";
+else msg="👍 normalito";
+
+document.getElementById("ai").innerText=
+`${cpu} + ${gpu} → ${msg}`;
+}
+
+function add(){
+let n=document.getElementById("n").value;
+let p=parseInt(document.getElementById("p").value);
+let t=document.getElementById("t").value;
+
+products.push({name:n,price:p,type:t});
+render();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
